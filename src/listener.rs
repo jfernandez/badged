@@ -342,7 +342,12 @@ impl ListenerImpl for BadgedListenerPriv {
 
     fn initiate_authentication_finish(&self, result: Result<gio::Task<bool>, glib::Error>) -> bool {
         match result {
-            Ok(task) => unsafe { task.propagate() }.unwrap_or(false),
+            Ok(task) => {
+                // Polkit gets the authentication outcome from its helper. This
+                // vfunc only reports that the asynchronous call completed.
+                let _ = unsafe { task.propagate() };
+                true
+            }
             Err(_) => false,
         }
     }

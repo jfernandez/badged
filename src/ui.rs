@@ -407,9 +407,8 @@ fn setup_ui(window: gtk4::Window, widgets: Widgets, channels: UiChannels) {
         let current_request_id_c = current_request_id.clone();
         let window_c = window.clone();
         cancel_button.connect_clicked(move |_| {
-            if let Some(request_id) = *current_request_id_c.borrow() {
+            if let Some(request_id) = current_request_id_c.take() {
                 let _ = shared_c.cancel_request(request_id);
-                *current_request_id_c.borrow_mut() = None;
             }
             gtk4::prelude::GtkWindowExt::set_focus(&window_c, gtk4::Widget::NONE);
             window_c.set_visible(false);
